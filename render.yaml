@@ -1,0 +1,28 @@
+services:
+  # API REST (FastAPI + MySQL)
+  - type: web
+    name: manon-turismo-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: PYTHON_VERSION
+        value: "3.11.0"
+
+  # Frontend Reflex
+  - type: web
+    name: manon-turismo-web
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && reflex init --loglevel warning && reflex export --loglevel warning --frontend-only
+    startCommand: python -m reflex run --env prod --backend-only --backend-host 0.0.0.0 --backend-port $PORT
+    envVars:
+      - key: REFLEX_API_URL
+        sync: false
+      - key: PYTHON_VERSION
+        value: "3.11.0"
